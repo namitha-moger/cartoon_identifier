@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cartoon Identifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --ink: #1e293b;
+      --paper: #fffdf7;
+      --sky: #38bdf8;
+      --sun: #fde047;
+      --coral: #fb7185;
+      --mint: #34d399;
+      --grape: #a78bfa;
+      --peach: #fdba74;
+      --blue: #60a5fa;
+      --radius: 22px;
+      --shadow: 6px 6px 0 var(--ink);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(253, 224, 71, 0.55) 0 80px, transparent 81px),
+        radial-gradient(circle at 90% 18%, rgba(251, 113, 133, 0.35) 0 110px, transparent 111px),
+        radial-gradient(circle at 82% 88%, rgba(52, 211, 153, 0.35) 0 120px, transparent 121px),
+        radial-gradient(circle at 10% 85%, rgba(167, 139, 250, 0.35) 0 95px, transparent 96px),
+        linear-gradient(160deg, #bae6fd 0%, #fef9c3 55%, #ffedd5 100%);
+      padding: 28px 16px 56px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--sun);
+      border: 3px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 999px;
+      padding: 4px 16px;
+      font-family: "Fredoka", sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      transform: rotate(-2deg);
+    }
+
+    h1 {
+      font-family: "Fredoka", "Comic Sans MS", sans-serif;
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      font-weight: 700;
+      line-height: 1.05;
+      color: #ff4d6d;
+      text-shadow:
+        -3px -3px 0 var(--ink),
+         3px -3px 0 var(--ink),
+        -3px  3px 0 var(--ink),
+         3px  3px 0 var(--ink),
+         0px  6px 0 var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      font-weight: 800;
+      max-width: 560px;
+      margin: 0 auto;
+      color: var(--ink);
+    }
+
+    .card {
+      background: var(--paper);
+      border: 4px solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .upload-zone {
+      border: 3px dashed #0284c7;
+      border-radius: 18px;
+      background: #e0f2fe;
+      padding: 28px 18px;
+      text-align: center;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .upload-zone.dragover {
+      background: #fef08a;
+      border-color: var(--ink);
+      transform: scale(1.01);
+    }
+
+    .upload-icon {
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+      line-height: 1;
+    }
+
+    .upload-hint {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 10px;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .btn {
+      font-family: "Fredoka", sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 12px 26px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 var(--ink);
+      filter: brightness(1.04);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .btn-upload {
+      background: var(--sun);
+    }
+
+    .btn-identify {
+      background: var(--mint);
+      font-size: 1.15rem;
+      padding: 14px 34px;
+    }
+
+    .preview-area {
+      display: none;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .preview-area.visible {
+      display: block;
+    }
+
+    .preview-frame {
+      display: inline-block;
+      background: #ffffff;
+      border: 4px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 10px;
+      max-width: 100%;
+    }
+
+    .preview-frame img {
+      display: block;
+      max-width: 100%;
+      max-height: 360px;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      object-fit: contain;
+    }
+
+    .file-meta {
+      margin: 12px auto 16px;
+      display: inline-block;
+      background: #f1f5f9;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .actions {
+      margin-top: 6px;
+    }
+
+    .error-box {
+      display: none;
+      background: #ffe4e6;
+      border: 4px solid var(--ink);
+      border-left: 12px solid #e11d48;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      font-weight: 800;
+      color: #881337;
+    }
+
+    .error-box.visible {
+      display: block;
+      animation: popIn 0.25s ease;
+    }
+
+    .error-title {
+      font-family: "Fredoka", sans-serif;
+      font-size: 1.15rem;
+      margin-bottom: 4px;
+    }
+
+    .loading-box {
+      display: none;
+      text-align: center;
+      padding: 28px 20px;
+      background: #fef9c3;
+      border: 4px solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .loading-box.visible {
+      display: block;
+      animation: popIn 0.25s ease;
+    }
+
+    .bounce-dots {
+      display: inline-flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .bounce-dots span {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 3px solid var(--ink);
+      animation: bounce 0.65s infinite alternate;
+    }
+
+    .bounce-dots span:nth-child(1) {
+      background: var(--coral);
+    }
+
+    .bounce-dots span:nth-child(2) {
+      background: var(--sky);
+      animation-delay: 0.16s;
+    }
+
+    .bounce-dots span:nth-child(3) {
+      background: var(--mint);
+      animation-delay: 0.32s;
+    }
+
+    .loading-text {
+      font-family: "Fredoka", sans-serif;
+      font-size: 1.25rem;
+    }
+
+    .results {
+      display: none;
+    }
+
+    .results.visible {
+      display: block;
+      animation: popIn 0.3s ease;
+    }
+
+    .result-banner {
+      background: linear-gradient(135deg, #fde047 0%, #fdba74 100%);
+      border: 4px solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px 24px;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .result-banner.not-cartoon {
+      background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+    }
+
+    .result-label {
+      font-family: "Fredoka", sans-serif;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+      opacity: 0.85;
+    }
+
+    .character-name {
+      font-family: "Fredoka", sans-serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.1;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .confidence-badge {
+      display: inline-block;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 5px 16px;
+      font-family: "Fredoka", sans-serif;
+      font-size: 0.98rem;
+    }
+
+    .conf-high {
+      background: #4ade80;
+    }
+
+    .conf-medium {
+      background: #facc15;
+    }
+
+    .conf-low {
+      background: #fda4af;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .info-card {
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 5px 5px 0 var(--ink);
+      padding: 18px 20px;
+    }
+
+    .info-card.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .info-card.tone-sky { background: #e0f2fe; }
+    .info-card.tone-sun { background: #fef9c3; }
+    .info-card.tone-mint { background: #d1fae5; }
+    .info-card.tone-grape { background: #ede9fe; }
+    .info-card.tone-peach { background: #ffedd5; }
+    .info-card.tone-rose { background: #ffe4e6; }
+
+    .info-card h2 {
+      font-family: "Fredoka", sans-serif;
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+
+    .info-card p {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .chip {
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .fun-fact-card {
+      position: relative;
+      background: #fef08a;
+      border: 4px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 20px 24px;
+      margin-top: 20px;
+    }
+
+    .fun-fact-card h2 {
+      font-family: "Fredoka", sans-serif;
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+    }
+
+    .fun-fact-card p {
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 26px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-12px); }
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (max-width: 680px) {
+      body {
+        padding: 20px 12px 44px;
+      }
+
+      .card {
+        padding: 18px;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <div class="hero-badge">AI Cartoon Detective</div>
+      <h1>Cartoon Identifier</h1>
+      <p class="subtitle">Upload a picture and discover your favourite cartoon character!</p>
+    </header>
+
+    <section class="card" aria-label="Upload image">
+      <div id="uploadZone" class="upload-zone">
+        <div class="upload-icon" aria-hidden="true">🎨</div>
+        <input
+          id="imageInput"
+          class="file-input"
+          type="file"
+          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+        />
+        <label for="imageInput" class="btn btn-upload">Choose Image</label>
+        <p class="upload-hint">or drag &amp; drop here &bull; JPG, JPEG, PNG or WEBP (max 12 MB)</p>
+      </div>
+
+      <div id="previewArea" class="preview-area">
+        <div class="preview-frame">
+          <img id="previewImage" src="" alt="Uploaded image preview" />
+        </div>
+        <div>
+          <span id="fileMeta" class="file-meta"></span>
+        </div>
+        <div class="actions">
+          <button id="identifyBtn" type="button" class="btn btn-identify" disabled>
+            Identify Cartoon
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div id="errorBox" class="error-box" role="alert" aria-live="polite">
+      <div class="error-title">Oops! Something went wrong</div>
+      <p id="errorMessage"></p>
+    </div>
+
+    <div id="loadingBox" class="loading-box" aria-live="polite">
+      <div class="bounce-dots" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <p class="loading-text">Spotting clues and identifying your cartoon...</p>
+    </div>
+
+    <section id="resultsSection" class="results" aria-live="polite"></section>
+
+    <p class="footer-note">
+      Images are resized, cleaned of hidden metadata, and processed in memory without being saved.
+    </p>
+  </main>
+
+  <script>
+    const MAX_BYTES = 12 * 1024 * 1024;
+    const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
+
+    const uploadZone = document.getElementById("uploadZone");
+    const imageInput = document.getElementById("imageInput");
+    const previewArea = document.getElementById("previewArea");
+    const previewImage = document.getElementById("previewImage");
+    const fileMeta = document.getElementById("fileMeta");
+    const identifyBtn = document.getElementById("identifyBtn");
+    const errorBox = document.getElementById("errorBox");
+    const errorMessage = document.getElementById("errorMessage");
+    const loadingBox = document.getElementById("loadingBox");
+    const resultsSection = document.getElementById("resultsSection");
+
+    let selectedFile = null;
+    let previewUrl = null;
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorBox.classList.add("visible");
+    }
+
+    function clearError() {
+      errorMessage.textContent = "";
+      errorBox.classList.remove("visible");
+    }
+
+    function clearResults() {
+      resultsSection.innerHTML = "";
+      resultsSection.classList.remove("visible");
+    }
+
+    function validateClientFile(file) {
+      const nameParts = file.name.toLowerCase().split(".");
+      const ext = nameParts.length > 1 ? nameParts.pop() : "";
+      if (!ALLOWED_EXTENSIONS.includes(ext)) {
+        return "Unsupported file type. Please choose a JPG, JPEG, PNG, or WEBP image.";
+      }
+      if (file.size === 0) {
+        return "The selected file is empty. Please choose a valid image.";
+      }
+      if (file.size > MAX_BYTES) {
+        return "Image is larger than 12 MB. Please choose a smaller image.";
+      }
+      return null;
+    }
+
+    function handleSelectedFile(file) {
+      clearError();
+      clearResults();
+
+      if (!file) {
+        return;
+      }
+
+      const error = validateClientFile(file);
+      if (error) {
+        selectedFile = null;
+        identifyBtn.disabled = true;
+        previewArea.classList.remove("visible");
+        showError(error);
+        return;
+      }
+
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+
+      selectedFile = file;
+      previewUrl = URL.createObjectURL(file);
+      previewImage.src = previewUrl;
+      fileMeta.textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
+      previewArea.classList.add("visible");
+      identifyBtn.disabled = false;
+    }
+
+    function createInfoCard(title, content, toneClass, fullWidth = false) {
+      const card = document.createElement("article");
+      card.className = `info-card ${toneClass}${fullWidth ? " full-width" : ""}`;
+
+      const heading = document.createElement("h2");
+      heading.textContent = title;
+      card.appendChild(heading);
+
+      if (Array.isArray(content)) {
+        const list = document.createElement("ul");
+        list.className = "chip-list";
+        content.forEach((item) => {
+          const li = document.createElement("li");
+          li.className = "chip";
+          li.textContent = item;
+          list.appendChild(li);
+        });
+        card.appendChild(list);
+      } else {
+        const text = document.createElement("p");
+        text.textContent = content;
+        card.appendChild(text);
+      }
+
+      return card;
+    }
+
+    function renderResults(data) {
+      clearResults();
+
+      const banner = document.createElement("div");
+      banner.className = `result-banner${data.is_cartoon ? "" : " not-cartoon"}`;
+
+      const label = document.createElement("div");
+      label.className = "result-label";
+      label.textContent = data.is_cartoon ? "Cartoon Character Found" : "Not a Cartoon Character";
+      banner.appendChild(label);
+
+      const title = document.createElement("div");
+      title.className = "character-name";
+      title.textContent = data.is_cartoon
+        ? (data.name || "Unknown")
+        : "No Cartoon Character Detected";
+      banner.appendChild(title);
+
+      if (data.is_cartoon) {
+        const confidence = data.confidence || "Low";
+        const badge = document.createElement("span");
+        badge.className = `confidence-badge conf-${confidence.toLowerCase()}`;
+        badge.textContent = `Confidence: ${confidence}`;
+        banner.appendChild(badge);
+      }
+
+      resultsSection.appendChild(banner);
+
+      const grid = document.createElement("div");
+      grid.className = "info-grid";
+
+      if (data.what_it_shows) {
+        grid.appendChild(createInfoCard("What It Shows", data.what_it_shows, "tone-sky", true));
+      }
+
+      if (Array.isArray(data.clues) && data.clues.length > 0) {
+        grid.appendChild(createInfoCard("Visible Clues", data.clues, "tone-mint", true));
+      }
+
+      if (data.is_cartoon) {
+        grid.appendChild(createInfoCard("Cartoon Series", data.cartoon_series || "Unknown", "tone-sun"));
+        grid.appendChild(createInfoCard("Creator / Studio", data.creator_or_studio || "Unknown", "tone-peach"));
+        grid.appendChild(createInfoCard("Character Type", data.character_type || "Unknown", "tone-grape"));
+        grid.appendChild(createInfoCard("Personality", data.personality || "Unknown", "tone-rose"));
+
+        if (Array.isArray(data.special_features) && data.special_features.length > 0) {
+          grid.appendChild(createInfoCard("Special Features", data.special_features, "tone-sky"));
+        }
+
+        if (Array.isArray(data.famous_friends) && data.famous_friends.length > 0) {
+          grid.appendChild(createInfoCard("Famous Friends", data.famous_friends, "tone-mint"));
+        }
+
+        if (Array.isArray(data.could_also_be) && data.could_also_be.length > 0) {
+          grid.appendChild(createInfoCard("Could Also Be", data.could_also_be, "tone-peach", true));
+        }
+      }
+
+      resultsSection.appendChild(grid);
+
+      if (data.is_cartoon && data.fun_fact && data.fun_fact !== "Unknown") {
+        const factCard = document.createElement("article");
+        factCard.className = "fun-fact-card";
+
+        const factHeading = document.createElement("h2");
+        factHeading.textContent = "Fun Fact!";
+        factCard.appendChild(factHeading);
+
+        const factText = document.createElement("p");
+        factText.textContent = data.fun_fact;
+        factCard.appendChild(factText);
+
+        resultsSection.appendChild(factCard);
+      }
+
+      resultsSection.classList.add("visible");
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    imageInput.addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      handleSelectedFile(file);
+    });
+
+    ["dragenter", "dragover"].forEach((eventName) => {
+      uploadZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        uploadZone.classList.add("dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((eventName) => {
+      uploadZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        uploadZone.classList.remove("dragover");
+      });
+    });
+
+    uploadZone.addEventListener("drop", (event) => {
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      handleSelectedFile(file);
+    });
+
+    identifyBtn.addEventListener("click", async () => {
+      if (!selectedFile) {
+        showError("Please choose an image first.");
+        return;
+      }
+
+      clearError();
+      clearResults();
+      loadingBox.classList.add("visible");
+      identifyBtn.disabled = true;
+
+      const formData = new FormData();
+      formData.append("image", selectedFile);
+
+      try {
+        const response = await fetch("/identify", {
+          method: "POST",
+          body: formData,
+        });
+
+        let payload = null;
+        try {
+          payload = await response.json();
+        } catch (_parseErr) {
+          throw new Error("The server returned an unexpected response. Please try again.");
+        }
+
+        if (!response.ok || !payload.ok) {
+          showError((payload && payload.error) || "Could not identify the cartoon. Please try again.");
+          return;
+        }
+
+        renderResults(payload.result);
+      } catch (_err) {
+        showError("Could not reach the server. Please check your internet connection and make sure the app is running.");
+      } finally {
+        loadingBox.classList.remove("visible");
+        identifyBtn.disabled = !selectedFile;
+      }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    });
+  </script>
+</body>
+</html>
